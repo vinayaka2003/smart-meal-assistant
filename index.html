@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="MindfulPlate — Smart food habit assistant powered by AI" />
+    <title>MindfulPlate — Eat with Awareness</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap"
+        rel="stylesheet" />
+    <style>
+        /* ─── Reset & Variables ───────────────────────────────────────────── */
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0
+        }
+
+        :root {
+            --cream: #FAF7F2;
+            --sage: #5C7A5C;
+            --sage-lt: #8FAF8F;
+            --sage-dk: #3A5C3A;
+            --amber: #D4873A;
+            --warm: #F0E8D8;
+            --card: #FFFFFF;
+            --text: #1C2B1C;
+            --muted: #6B7A6B;
+            --border: #DDD8CF;
+            --danger: #C0392B;
+            --radius: 14px;
+            --shadow: 0 4px 24px rgba(60, 80, 60, 0.10);
+            --shadow-lg: 0 12px 48px rgba(60, 80, 60, 0.16);
+        }
+
+        html {
+            scroll-behavior: smooth
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--cream);
+            color: var(--text);
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* ─── Noise Texture Overlay ───────────────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+            opacity: .4;
+        }
+
+        /* ─── Layout ──────────────────────────────────────────────────────── */
+        .page {
+            max-width: 520px;
+            margin: 0 auto;
+            padding: 0 20px 80px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* ─── Header ──────────────────────────────────────────────────────── */
+        header {
+            text-align: center;
+            padding: 52px 0 36px;
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: var(--sage);
+            color: #fff;
+            padding: 6px 16px;
+            border-radius: 100px;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: .08em;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+        }
+
+        .logo-dot {
+            width: 6px;
+            height: 6px;
+            background: var(--amber);
+            border-radius: 50%
+        }
+
+        h1 {
+            font-family: 'DM Serif Display', serif;
+            font-size: clamp(2rem, 6vw, 2.8rem);
+            color: var(--sage-dk);
+            letter-spacing: -.02em;
+            line-height: 1.15;
+        }
+
+        h1 em {
+            font-style: italic;
+            color: var(--amber)
+        }
+
+        .tagline {
+            margin-top: 10px;
+            color: var(--muted);
+            font-size: .95rem;
+            font-weight: 300;
+        }
+
+        /* ─── Streak Bar ──────────────────────────────────────────────────── */
+        .streak-bar {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: var(--warm);
+            border: 1px solid var(--border);
+            border-radius: 100px;
+            margin-bottom: 28px;
+            font-size: .82rem;
+            color: var(--sage-dk);
+            font-weight: 500;
+            transition: all .3s;
+        }
+
+        .streak-dots {
+            display: flex;
+            gap: 5px
+        }
+
+        .streak-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: var(--border);
+            transition: background .4s, transform .4s;
+        }
+
+        .streak-dot.filled {
+            background: var(--sage);
+            transform: scale(1.15)
+        }
+
+        /* ─── Card ────────────────────────────────────────────────────────── */
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 28px;
+            box-shadow: var(--shadow);
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: .7rem;
+            font-weight: 500;
+            letter-spacing: .1em;
+            text-transform: uppercase;
+            color: var(--sage);
+            margin-bottom: 18px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--border);
+        }
+
+        /* ─── Form ────────────────────────────────────────────────────────── */
+        .field {
+            margin-bottom: 16px
+        }
+
+        .field label {
+            display: block;
+            font-size: .78rem;
+            font-weight: 500;
+            color: var(--muted);
+            margin-bottom: 6px;
+            letter-spacing: .03em;
+        }
+
+        .field input,
+        .field select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--cream);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .95rem;
+            color: var(--text);
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            appearance: none;
+        }
+
+        .field input:focus,
+        .field select:focus {
+            border-color: var(--sage);
+            box-shadow: 0 0 0 3px rgba(92, 122, 92, .12);
+        }
+
+        .field input::placeholder {
+            color: var(--muted);
+            opacity: .7
+        }
+
+        /* Custom select arrow */
+        .select-wrap {
+            position: relative
+        }
+
+        .select-wrap::after {
+            content: '▾';
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--muted);
+            pointer-events: none;
+            font-size: 14px;
+        }
+
+        /* Hunger slider */
+        .hunger-row {
+            display: flex;
+            align-items: center;
+            gap: 12px
+        }
+
+        .hunger-row input[type=range] {
+            flex: 1;
+            border: none;
+            background: none;
+            padding: 0;
+            accent-color: var(--sage);
+            cursor: pointer;
+        }
+
+        .hunger-label {
+            font-size: .82rem;
+            font-weight: 500;
+            color: var(--sage);
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* Mood pills */
+        .mood-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+        }
+
+        .mood-pill {
+            padding: 9px 4px;
+            text-align: center;
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-size: .8rem;
+            font-weight: 500;
+            cursor: pointer;
+            background: var(--cream);
+            transition: all .18s;
+            user-select: none;
+        }
+
+        .mood-pill:hover {
+            border-color: var(--sage);
+            background: var(--warm)
+        }
+
+        .mood-pill.active {
+            border-color: var(--sage);
+            background: var(--sage);
+            color: #fff;
+        }
+
+        .mood-pill .emoji {
+            display: block;
+            font-size: 1.3rem;
+            margin-bottom: 2px
+        }
+
+        /* ─── Submit Button ───────────────────────────────────────────────── */
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--sage);
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background .2s, transform .15s, box-shadow .2s;
+            box-shadow: 0 4px 16px rgba(92, 122, 92, .25);
+        }
+
+        .btn:hover {
+            background: var(--sage-dk);
+            box-shadow: 0 6px 20px rgba(92, 122, 92, .35)
+        }
+
+        .btn:active {
+            transform: scale(.98)
+        }
+
+        .btn:disabled {
+            background: var(--sage-lt);
+            cursor: not-allowed;
+            box-shadow: none
+        }
+
+        .btn-spinner {
+            width: 18px;
+            height: 18px;
+            border: 2px solid rgba(255, 255, 255, .4);
+            border-top-color: #fff;
+            border-radius: 50%;
+            animation: spin .7s linear infinite;
+            display: none;
+        }
+
+        .btn.loading .btn-spinner {
+            display: block
+        }
+
+        .btn.loading .btn-text {
+            opacity: .7
+        }
+
+        /* ─── Insight Card ────────────────────────────────────────────────── */
+        #insight-card {
+            display: none;
+            animation: slideUp .4s cubic-bezier(.22, 1, .36, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .score-ring {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            border: 3px solid var(--sage);
+            margin: 0 auto 20px;
+        }
+
+        .score-num {
+            font-family: 'DM Serif Display', serif;
+            font-size: 1.6rem;
+            color: var(--sage-dk);
+            line-height: 1;
+        }
+
+        .score-label {
+            font-size: .6rem;
+            color: var(--muted);
+            letter-spacing: .05em;
+            text-transform: uppercase
+        }
+
+        .insight-row {
+            display: flex;
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .insight-row:last-of-type {
+            border-bottom: none
+        }
+
+        .insight-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--warm);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .insight-content {}
+
+        .insight-heading {
+            font-size: .7rem;
+            font-weight: 500;
+            color: var(--sage);
+            letter-spacing: .06em;
+            text-transform: uppercase;
+            margin-bottom: 3px
+        }
+
+        .insight-text {
+            font-size: .9rem;
+            line-height: 1.5;
+            color: var(--text)
+        }
+
+        .suggestion-box {
+            margin-top: 16px;
+            background: linear-gradient(135deg, var(--warm), #EFF4EF);
+            border: 1px solid rgba(92, 122, 92, .2);
+            border-radius: 10px;
+            padding: 14px 16px;
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .suggestion-box .icon {
+            font-size: 1.4rem
+        }
+
+        .suggestion-text strong {
+            font-size: .9rem;
+            color: var(--sage-dk)
+        }
+
+        .suggestion-text small {
+            display: block;
+            font-size: .78rem;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        /* ─── History ──────────────────────────────────────────────────────── */
+        #history-card {
+            display: none
+        }
+
+        .history-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border);
+            animation: fadeIn .3s ease;
+        }
+
+        .history-item:last-child {
+            border-bottom: none
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0
+            }
+
+            to {
+                opacity: 1
+            }
+        }
+
+        .history-meal {
+            font-size: .9rem;
+            font-weight: 500;
+            flex: 1
+        }
+
+        .history-meta {
+            font-size: .75rem;
+            color: var(--muted);
+            display: flex;
+            gap: 6px
+        }
+
+        .meta-pill {
+            padding: 2px 8px;
+            border-radius: 100px;
+            background: var(--warm);
+            border: 1px solid var(--border);
+            font-size: .7rem;
+            color: var(--muted);
+        }
+
+        /* ─── Map Section ──────────────────────────────────────────────────── */
+        #map-card {
+            display: none
+        }
+
+        #map-container {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border);
+            margin-top: 12px;
+        }
+
+        .places-list {
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px
+        }
+
+        .place-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 14px;
+            background: var(--warm);
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            cursor: pointer;
+            transition: background .15s;
+        }
+
+        .place-item:hover {
+            background: var(--cream)
+        }
+
+        .place-name {
+            font-size: .88rem;
+            font-weight: 500
+        }
+
+        .place-meta {
+            font-size: .75rem;
+            color: var(--muted);
+            margin-top: 2px
+        }
+
+        .place-rating {
+            font-size: .8rem;
+            font-weight: 500;
+            color: var(--amber);
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        /* ─── Error Toast ─────────────────────────────────────────────────── */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--danger);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 100px;
+            font-size: .88rem;
+            font-weight: 500;
+            opacity: 0;
+            transition: opacity .3s;
+            pointer-events: none;
+            z-index: 999;
+            white-space: nowrap;
+        }
+
+        .toast.show {
+            opacity: 1
+        }
+
+        /* ─── Clear Button ────────────────────────────────────────────────── */
+        .btn-ghost {
+            width: 100%;
+            padding: 11px;
+            background: transparent;
+            color: var(--muted);
+            border: 1.5px solid var(--border);
+            border-radius: 10px;
+            font-family: 'DM Sans', sans-serif;
+            font-size: .88rem;
+            cursor: pointer;
+            transition: all .15s;
+            margin-top: 10px;
+        }
+
+        .btn-ghost:hover {
+            border-color: var(--sage);
+            color: var(--sage)
+        }
+
+        /* ─── Spinner ─────────────────────────────────────────────────────── */
+        @keyframes spin {
+            to {
+                transform: rotate(360deg)
+            }
+        }
+
+        /* ─── Accessibility ───────────────────────────────────────────────── */
+        :focus-visible {
+            outline: 2px solid var(--sage);
+            outline-offset: 3px
+        }
+
+        @media (prefers-reduced-motion:reduce) {
+            * {
+                animation: none !important;
+                transition: none !important
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="page">
+
+        <!-- Header -->
+        <header>
+            <div class="logo-badge">
+                <span class="logo-dot"></span>
+                AI-Powered
+                <span class="logo-dot"></span>
+            </div>
+            <h1>Mindful<em>Plate</em></h1>
+            <p class="tagline">Understand why you eat — not just what you eat</p>
+        </header>
+
+        <!-- Streak -->
+        <div class="streak-bar" id="streak-bar">
+            <span>Meals logged today</span>
+            <div class="streak-dots">
+                <div class="streak-dot" id="d1"></div>
+                <div class="streak-dot" id="d2"></div>
+                <div class="streak-dot" id="d3"></div>
+                <div class="streak-dot" id="d4"></div>
+            </div>
+        </div>
+
+        <!-- Log Form -->
+        <div class="card">
+            <div class="card-title">Log Your Meal</div>
+
+            <div class="field">
+                <label for="meal-input">What did you eat?</label>
+                <input id="meal-input" type="text" placeholder="e.g. Biryani, Dosa, Samosa…" autocomplete="off"
+                    maxlength="80" />
+            </div>
+
+            <div class="field">
+                <label>How were you feeling?</label>
+                <div class="mood-grid">
+                    <div class="mood-pill" data-mood="happy" onclick="selectMood('happy')">
+                        <span class="emoji">😊</span>Happy
+                    </div>
+                    <div class="mood-pill" data-mood="stressed" onclick="selectMood('stressed')">
+                        <span class="emoji">😰</span>Stressed
+                    </div>
+                    <div class="mood-pill" data-mood="tired" onclick="selectMood('tired')">
+                        <span class="emoji">😴</span>Tired
+                    </div>
+                    <div class="mood-pill" data-mood="bored" onclick="selectMood('bored')">
+                        <span class="emoji">😐</span>Bored
+                    </div>
+                    <div class="mood-pill" data-mood="anxious" onclick="selectMood('anxious')">
+                        <span class="emoji">😟</span>Anxious
+                    </div>
+                    <div class="mood-pill" data-mood="neutral" onclick="selectMood('neutral')">
+                        <span class="emoji">🙂</span>Neutral
+                    </div>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="time-select">Time of day</label>
+                <div class="select-wrap">
+                    <select id="time-select">
+                        <option value="early morning">Early Morning</option>
+                        <option value="morning">Morning</option>
+                        <option value="afternoon" selected>Afternoon</option>
+                        <option value="evening">Evening</option>
+                        <option value="night">Night</option>
+                        <option value="late night">Late Night</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="field">
+                <label>How hungry were you? <span id="hunger-desc" style="color:var(--sage);font-weight:500">Moderately
+                        hungry</span></label>
+                <div class="hunger-row">
+                    <span style="font-size:.8rem;color:var(--muted)">Not hungry</span>
+                    <input type="range" id="hunger-range" min="1" max="5" value="3" oninput="updateHunger(this.value)"
+                        aria-label="Hunger level" />
+                    <span style="font-size:.8rem;color:var(--muted)">Starving</span>
+                </div>
+            </div>
+
+            <button class="btn" id="analyze-btn" onclick="logMeal()" aria-label="Analyze my meal">
+                <div class="btn-spinner"></div>
+                <span class="btn-text">Analyze My Meal</span>
+            </button>
+        </div>
+
+        <!-- AI Insight Card -->
+        <div class="card" id="insight-card" role="region" aria-live="polite" aria-label="AI insight">
+            <div class="card-title">Your AI Insight</div>
+
+            <div class="score-ring" id="score-ring" aria-label="Health score">
+                <div class="score-num" id="score-num">—</div>
+                <div class="score-label">/ 10</div>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">🔍</div>
+                <div class="insight-content">
+                    <div class="insight-heading">Pattern Detected</div>
+                    <div class="insight-text" id="insight-pattern">—</div>
+                </div>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">🧠</div>
+                <div class="insight-content">
+                    <div class="insight-heading">What's happening</div>
+                    <div class="insight-text" id="insight-explanation">—</div>
+                </div>
+            </div>
+
+            <div class="insight-row">
+                <div class="insight-icon">🌱</div>
+                <div class="insight-content">
+                    <div class="insight-heading">Try this tomorrow</div>
+                    <div class="insight-text" id="insight-intervention">—</div>
+                </div>
+            </div>
+
+            <div class="suggestion-box">
+                <div class="icon">🍽</div>
+                <div class="suggestion-text">
+                    <strong id="insight-suggestion">—</strong>
+                    <small id="insight-health-reason">—</small>
+                </div>
+            </div>
+
+            <p id="streak-message"
+                style="text-align:center;font-size:.82rem;color:var(--sage);margin-top:16px;font-style:italic"></p>
+        </div>
+
+        <!-- History -->
+        <div class="card" id="history-card">
+            <div class="card-title">Recent Meals</div>
+            <div id="history-list"></div>
+            <button class="btn-ghost" onclick="clearHistory()">Clear History</button>
+        </div>
+
+        <!-- Nearby Healthy Food (Google Maps) -->
+        <div class="card" id="map-card">
+            <div class="card-title">Healthy Food Nearby</div>
+            <button class="btn" onclick="findNearby()" id="map-btn" style="margin-bottom:0"
+                aria-label="Find healthy food near me">
+                <div class="btn-spinner"></div>
+                <span class="btn-text">📍 Find Near Me</span>
+            </button>
+            <div id="map-container" role="region" aria-label="Map"></div>
+            <div class="places-list" id="places-list"></div>
+        </div>
+
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+    <script>
+        // ─── Config ──────────────────────────────────────────────────────────────────
+        const API = "http://127.0.0.1:8000";
+        let selectedMood = "";
+        let mealCount = 0;
+        let map = null;
+        let userMarker = null;
+
+        // ─── Mood Selection ───────────────────────────────────────────────────────────
+        function selectMood(mood) {
+            selectedMood = mood;
+            document.querySelectorAll(".mood-pill").forEach(p => p.classList.remove("active"));
+            document.querySelector(`[data-mood="${mood}"]`).classList.add("active");
+        }
+
+        // ─── Hunger Slider ────────────────────────────────────────────────────────────
+        const hungerLabels = ["", "Not hungry", "Slightly hungry", "Moderately hungry", "Quite hungry", "Starving"];
+        function updateHunger(v) {
+            document.getElementById("hunger-desc").textContent = hungerLabels[v];
+        }
+
+        // ─── Streak Dots ──────────────────────────────────────────────────────────────
+        function updateStreak(count) {
+            for (let i = 1; i <= 4; i++) {
+                const dot = document.getElementById(`d${i}`);
+                if (i <= count) dot.classList.add("filled");
+                else dot.classList.remove("filled");
+            }
+        }
+
+        // ─── Log Meal & Get AI Insight ────────────────────────────────────────────────
+        async function logMeal() {
+            const meal = document.getElementById("meal-input").value.trim();
+            const time_of_day = document.getElementById("time-select").value;
+            const hunger_level = parseInt(document.getElementById("hunger-range").value);
+
+            // Validation
+            if (!meal) { showToast("Please enter what you ate"); return; }
+            if (!selectedMood) { showToast("Please select your mood"); return; }
+
+            const btn = document.getElementById("analyze-btn");
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            try {
+                const res = await fetch(`${API}/log`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ meal, mood: selectedMood, time_of_day, hunger_level }),
+                });
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.detail || "Server error");
+                }
+
+                const data = await res.json();
+                renderInsight(data);
+                loadHistory();
+
+                mealCount = Math.min(data.history_count || mealCount + 1, 4);
+                updateStreak(mealCount);
+
+                // Reset form
+                document.getElementById("meal-input").value = "";
+                selectedMood = "";
+                document.querySelectorAll(".mood-pill").forEach(p => p.classList.remove("active"));
+
+                // Show map section
+                document.getElementById("map-card").style.display = "block";
+
+            } catch (err) {
+                showToast(err.message || "Something went wrong");
+                console.error(err);
+            } finally {
+                btn.classList.remove("loading");
+                btn.disabled = false;
+            }
+        }
+
+        // ─── Render AI Insight ────────────────────────────────────────────────────────
+        function renderInsight(data) {
+            const card = document.getElementById("insight-card");
+            card.style.display = "block";
+
+            document.getElementById("insight-pattern").textContent = data.pattern;
+            document.getElementById("insight-explanation").textContent = data.explanation;
+            document.getElementById("insight-intervention").textContent = data.intervention;
+            document.getElementById("insight-suggestion").textContent = "Better choice: " + data.suggestion;
+            document.getElementById("insight-health-reason").textContent = data.health_reason;
+            document.getElementById("streak-message").textContent = data.streak_message || "";
+
+            const score = data.score || 5;
+            const scoreEl = document.getElementById("score-num");
+            scoreEl.textContent = score;
+
+            // Color ring by score
+            const ring = document.getElementById("score-ring");
+            if (score >= 7) ring.style.borderColor = "var(--sage)";
+            else if (score >= 4) ring.style.borderColor = "var(--amber)";
+            else ring.style.borderColor = "var(--danger)";
+
+            // Smooth scroll to insight
+            card.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
+        // ─── Load History ─────────────────────────────────────────────────────────────
+        async function loadHistory() {
+            try {
+                const res = await fetch(`${API}/history`);
+                const data = await res.json();
+                const meals = data.meals || [];
+
+                if (!meals.length) return;
+
+                document.getElementById("history-card").style.display = "block";
+                const list = document.getElementById("history-list");
+                list.innerHTML = "";
+
+                const moodEmoji = { happy: "😊", stressed: "😰", tired: "😴", bored: "😐", anxious: "😟", neutral: "🙂" };
+
+                [...meals].reverse().forEach(m => {
+                    const item = document.createElement("div");
+                    item.className = "history-item";
+                    item.innerHTML = `
+        <span style="font-size:1.2rem">${moodEmoji[m.mood] || "🍽"}</span>
+        <div class="history-meal">${escapeHtml(m.meal)}</div>
+        <div class="history-meta">
+          <span class="meta-pill">${m.time_of_day}</span>
+          <span class="meta-pill">${m.mood}</span>
+        </div>`;
+                    list.appendChild(item);
+                });
+            } catch (e) {
+                console.error("History load failed", e);
+            }
+        }
+
+        // ─── Clear History ────────────────────────────────────────────────────────────
+        async function clearHistory() {
+            try {
+                await fetch(`${API}/history`, { method: "DELETE" });
+                document.getElementById("history-card").style.display = "none";
+                document.getElementById("insight-card").style.display = "none";
+                document.getElementById("map-card").style.display = "none";
+                mealCount = 0;
+                updateStreak(0);
+                showToast("History cleared ✓");
+            } catch (e) {
+                showToast("Could not clear history");
+            }
+        }
+
+        // ─── Google Maps — Find Nearby Healthy Food ──────────────────────────────────
+        async function findNearby() {
+            const btn = document.getElementById("map-btn");
+            btn.classList.add("loading");
+            btn.disabled = true;
+
+            if (!navigator.geolocation) {
+                showToast("Geolocation not supported");
+                btn.classList.remove("loading");
+                btn.disabled = false;
+                return;
+            }
+
+            navigator.geolocation.getCurrentPosition(
+                async (pos) => {
+                    const { latitude: lat, longitude: lng } = pos.coords;
+
+                    // Load Google Maps
+                    try {
+                        const keyRes = await fetch(`${API}/maps-key`);
+                        if (!keyRes.ok) throw new Error("Maps not configured");
+                        const { key } = await keyRes.json();
+
+                        // Initialize map if not loaded
+                        if (!window.google) {
+                            await loadGoogleMaps(key);
+                        }
+
+                        if (!map) {
+                            map = new google.maps.Map(document.getElementById("map-container"), {
+                                center: { lat, lng },
+                                zoom: 14,
+                                styles: mapStyle,
+                                mapTypeControl: false,
+                                streetViewControl: false,
+                            });
+                            userMarker = new google.maps.Marker({
+                                position: { lat, lng },
+                                map,
+                                title: "You are here",
+                                icon: { path: google.maps.SymbolPath.CIRCLE, scale: 8, fillColor: "#5C7A5C", fillOpacity: 1, strokeColor: "#fff", strokeWeight: 2 }
+                            });
+                        }
+
+                        // Fetch places from backend
+                        const placesRes = await fetch(`${API}/nearby?lat=${lat}&lng=${lng}`);
+                        if (!placesRes.ok) throw new Error("Could not fetch places");
+                        const placesData = await placesRes.json();
+
+                        renderPlaces(placesData.places, lat, lng);
+
+                    } catch (err) {
+                        // Fallback: open Google Maps directly
+                        window.open(`https://www.google.com/maps/search/healthy+restaurants/@${lat},${lng},15z`);
+                        showToast("Opening Google Maps…");
+                    } finally {
+                        btn.classList.remove("loading");
+                        btn.disabled = false;
+                    }
+                },
+                () => {
+                    // No location permission — open generic maps
+                    window.open("https://www.google.com/maps/search/healthy+food+near+me");
+                    btn.classList.remove("loading");
+                    btn.disabled = false;
+                }
+            );
+        }
+
+        function loadGoogleMaps(key) {
+            return new Promise((resolve, reject) => {
+                if (window.google) { resolve(); return; }
+                const script = document.createElement("script");
+                script.src = `https://maps.googleapis.com/maps/api/js?key=${key}&libraries=places`;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        function renderPlaces(places, userLat, userLng) {
+            const list = document.getElementById("places-list");
+            list.innerHTML = "";
+
+            if (!places.length) {
+                list.innerHTML = '<p style="font-size:.85rem;color:var(--muted);text-align:center;padding:12px">No healthy restaurants found nearby</p>';
+                return;
+            }
+
+            places.forEach(place => {
+                const item = document.createElement("div");
+                item.className = "place-item";
+                item.setAttribute("role", "button");
+                item.setAttribute("tabindex", "0");
+                item.setAttribute("aria-label", `${place.name}, rated ${place.rating}`);
+                item.innerHTML = `
+      <div>
+        <div class="place-name">${escapeHtml(place.name)}</div>
+        <div class="place-meta">${escapeHtml(place.address || "")} ${place.open_now === true ? "· Open now" : place.open_now === false ? "· Closed" : ""}</div>
+      </div>
+      <div class="place-rating">⭐ ${place.rating || "—"}</div>`;
+
+                item.onclick = () => {
+                    window.open(`https://www.google.com/maps/place/?q=place_id:${place.place_id}`);
+                };
+                item.onkeydown = (e) => { if (e.key === "Enter") item.click(); };
+
+                list.appendChild(item);
+
+                // Add marker to map
+                if (map && window.google) {
+                    new google.maps.Marker({
+                        position: { lat: userLat, lng: userLng },
+                        map,
+                        title: place.name,
+                    });
+                }
+            });
+        }
+
+        // Custom minimal map style
+        const mapStyle = [
+            { elementType: "geometry", stylers: [{ color: "#f5f1ea" }] },
+            { elementType: "labels.text.fill", stylers: [{ color: "#3A5C3A" }] },
+            { featureType: "road", elementType: "geometry", stylers: [{ color: "#ffffff" }] },
+            { featureType: "water", elementType: "geometry", stylers: [{ color: "#c9e0d4" }] },
+            { featureType: "poi.park", elementType: "geometry", stylers: [{ color: "#d8ecda" }] },
+        ];
+
+        // ─── Toast ────────────────────────────────────────────────────────────────────
+        function showToast(msg) {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.classList.add("show");
+            setTimeout(() => t.classList.remove("show"), 3000);
+        }
+
+        // ─── Security helper ──────────────────────────────────────────────────────────
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.appendChild(document.createTextNode(str || ""));
+            return div.innerHTML;
+        }
+
+        // ─── Init ─────────────────────────────────────────────────────────────────────
+        window.onload = () => {
+            loadHistory();
+            updateHunger(3);
+        };
+    </script>
+</body>
+
+</html>
